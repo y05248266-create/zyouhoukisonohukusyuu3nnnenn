@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>情報機器・ネットワーク・情報セキュリティ - 中学校 技術科Web教材</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome アイコン -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+            line-height: 1.65;
+            touch-action: manipulation;
+        }
+
+        /* ふりがな（ルビ） */
+        ruby rt {
+            font-size: 0.65em;
+            color: #2563eb;
+            font-weight: 700;
+        }
+
+        /* カスタムスクロールバー */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+
+        /* スライド遷移 */
+        .slide-container { transition: opacity 0.25s ease-in-out, transform 0.25s ease-in-out; }
+        .slide-active { opacity: 1; transform: translateY(0); }
+
+        /* インタラクティブカード */
+        .card-interactive { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); touch-action: manipulation; }
+        .card-interactive:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -4px rgba(37, 99, 235, 0.16); }
+        .card-interactive:active { transform: scale(0.98); }
+
+        /* SVGアニメーション */
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.5; transform: scale(0.96); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        .animate-glow { transform-origin: center; animation: pulse-glow 1.8s infinite ease-in-out; }
+
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float { animation: float-slow 3s infinite ease-in-out; }
+
+        @keyframes flow-dash {
+            to { stroke-dashoffset: -24; }
+        }
+        .animate-flow {
+            stroke-dasharray: 8 4;
+            animation: flow-dash 0.8s linear infinite;
+        }
+
+        /* Chromebook向けスライダー */
+        input[type="range"] { height: 12px; touch-action: none; }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+        }
+
+        button, select, a, input[type="text"] { touch-action: manipulation; }
+        input[type="text"] { user-select: text; -webkit-user-select: text; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative bg-slate-50 text-slate-900">
+
+    <!-- ==================== スリム固定ヘッダー ==================== -->
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-40 px-4 py-1.5 shadow-sm">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2.5">
+                <div class="bg-blue-600 text-white p-1.5 rounded-lg shadow-sm flex items-center justify-center">
+                    <i class="fa-solid fa-shield-halved text-base"></i>
+                </div>
+                <h1 class="text-base sm:text-lg font-black tracking-tight text-slate-900 flex items-center gap-2">
+                    <span><ruby>情報機器<rt>じょうほうきき</rt></ruby>・ネットワーク・セキュリティ</span>
+                    <span class="text-[11px] bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full font-bold hidden md:inline-block">中学校 技術科Web教材</span>
+                </h1>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <span class="text-[10px] text-slate-400 font-medium hidden lg:inline mr-1">© t-suzuki</span>
+                <div class="relative">
+                    <select id="slide-select" aria-label="スライド目次" class="bg-slate-100 border border-slate-300 text-xs sm:text-sm font-bold rounded-lg px-2.5 py-1.5 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer max-w-[180px] sm:max-w-none">
+                        <option value="0">1. タイトル ＆ 今日の流れ</option>
+                        <option value="1">2. 【学習目標】情報の技術とセキュリティ</option>
+                        <option value="2">3. 【ハードウェア】入力装置・出力装置・CPU</option>
+                        <option value="3">4. 【ソフトウェア】OSとアプリケーション</option>
+                        <option value="4">5. 【無線通信】Wi-FiとBluetoothの比較</option>
+                        <option value="5">6. 【体験ラボ】通信速度＆データ転送シミュレーター</option>
+                        <option value="6">7. 【ネットワーク】動画が届く4つの仕組み</option>
+                        <option value="7">8. 【Web活用】ブラウザ・検索エンジン・URL</option>
+                        <option value="8">9. 【IoT体験】スマートホーム操作ラボ</option>
+                        <option value="9">10. 【情報モラル体験】SNS投稿から特定シミュレーション</option>
+                        <option value="10">11. 【セキュリティ ①】コンピュータウイルスと対処法</option>
+                        <option value="11">12. 【セキュリティ ②】ファイアウォール・フィルタリング・SSL</option>
+                        <option value="12">13. 【体験ラボ】安全なパスワード判定 ＆ 認証システム</option>
+                        <option value="13">14. 【日常に潜む罠】フリーWi-Fi・SNS公開範囲・GPS</option>
+                        <option value="14">15. 【まとめ】今日の要点 ＆ Kahoot!へ挑戦</option>
+                    </select>
+                </div>
+
+                <button id="fullscreen-btn" title="全画面表示の切替" class="bg-slate-100 hover:bg-slate-200 active:bg-slate-300 px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-700 font-bold transition flex items-center gap-1 text-xs">
+                    <i id="fullscreen-icon" class="fa-solid fa-expand text-sm"></i>
+                    <span class="hidden sm:inline">全画面</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== メインコンテンツ領域 (全15スライド) ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-4 flex flex-col justify-center">
+
+        <!-- ===== SLIDE 01 / 15: タイトル & 今日の流れ ===== -->
+        <section id="slide-0" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-6">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 01 / 15</span>
+                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">オリエンテーション</span>
+                </div>
+
+                <div class="grid md:grid-cols-5 gap-6 items-center py-2">
+                    <div class="md:col-span-3 space-y-3 text-center md:text-left">
+                        <div class="inline-block bg-blue-100 text-blue-900 border border-blue-300 text-xs md:text-sm font-bold px-3.5 py-1 rounded-full">
+                            D 情報の技術 ＆ 情報セキュリティ
+                        </div>
+                        <h2 class="text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+                            <ruby>情報機器<rt>じょうほうきき</rt></ruby>とネットワーク、<br class="hidden sm:inline">セキュリティをマスターしよう！
+                        </h2>
+                        <p class="text-slate-700 text-base md:text-lg font-medium">
+                            コンピュータと通信の仕組みから、IoT・SNS特定体験・ウイルス対策やパスワード安全判定まで動かしながら学ぼう！
+                        </p>
+                    </div>
+
+                    <div class="md:col-span-2 flex justify-center">
+                        <div class="bg-gradient-to-br from-sky-50 via-blue-50 to-slate-100 border-2 border-blue-300 rounded-2xl p-4 w-full max-w-xs flex flex-col items-center shadow-inner">
+                            <svg viewBox="0 0 260 155" class="w-full h-36 animate-float">
+                                <rect x="18" y="42" width="44" height="68" rx="6" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+                                <circle cx="30" cy="56" r="3" fill="#38bdf8" class="animate-glow"/>
+                                <circle cx="30" cy="72" r="3" fill="#22c55e" class="animate-glow"/>
+                                <circle cx="30" cy="88" r="3" fill="#38bdf8" class="animate-glow"/>
+                                <text x="40" y="124" text-anchor="middle" font-size="10" font-weight="900" fill="#1e293b">インターネット</text>
+
+                                <line x1="66" y1="76" x2="112" y2="76" stroke="#2563eb" stroke-width="4" class="animate-flow"/>
+
+                                <rect x="114" y="34" width="26" height="82" rx="4" fill="#ea580c" stroke="#9a3412" stroke-width="2"/>
+                                <text x="127" y="79" text-anchor="middle" font-size="13">🔥</text>
+                                <text x="127" y="130" text-anchor="middle" font-size="9" font-weight="900" fill="#9a3412">防火壁</text>
+
+                                <line x1="144" y1="76" x2="188" y2="76" stroke="#10b981" stroke-width="4" class="animate-flow"/>
+
+                                <rect x="192" y="44" width="48" height="32" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+                                <rect x="186" y="76" width="60" height="6" rx="2" fill="#2563eb"/>
+                                <rect x="202" y="90" width="28" height="42" rx="4" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                                <text x="216" y="146" text-anchor="middle" font-size="10" font-weight="900" fill="#1d4ed8">安全なLAN</text>
+                            </svg>
+                            <span class="text-xs font-bold text-slate-800 bg-white px-3 py-1 rounded-full border border-slate-200 shadow-sm">
+                                🛡️ ネットワーク接続 ＆ セキュリティ防御
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 今日の学習ステップ（全15スライド） -->
+                <div class="bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3">
+                    <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-blue-600"></i> 今日の学習ステップ（全15スライド）
+                    </h3>
+                    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-3 text-sm font-bold text-slate-700">
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center gap-3">
+                            <span class="bg-blue-600 text-white w-7 h-7 rounded-full flex items-center justify-center shrink-0">1</span>
+                            <span>情報機器（ハード・ソフト・無線）</span>
+                        </div>
+                        <div class="bg-amber-50 border-2 border-amber-400 text-amber-950 p-3.5 rounded-xl flex items-center gap-3">
+                            <span class="bg-amber-500 text-white w-7 h-7 rounded-full flex items-center justify-center shrink-0">2</span>
+                            <span>📡 通信速度 ＆ Web活用・IoT体験</span>
+                        </div>
+                        <div class="bg-rose-50 border-2 border-rose-400 text-rose-950 p-3.5 rounded-xl flex items-center gap-3">
+                            <span class="bg-rose-600 text-white w-7 h-7 rounded-full flex items-center justify-center shrink-0">3</span>
+                            <span>🕵️ SNS特定体験 ＆ ウイルス対策</span>
+                        </div>
+                        <div class="bg-indigo-50 border-2 border-indigo-400 text-indigo-950 p-3.5 rounded-xl flex items-center gap-3">
+                            <span class="bg-indigo-600 text-white w-7 h-7 rounded-full flex items-center justify-center shrink-0">4</span>
+                            <span>🛡️ 防火壁・SSL・フィルタリング</span>
+                        </div>
+                        <div class="bg-sky-50 border-2 border-sky-400 text-sky-950 p-3.5 rounded-xl flex items-center gap-3">
+                            <span class="bg-sky-600 text-white w-7 h-7 rounded-full flex items-center justify-center shrink-0">5</span>
+                            <span>🔑 パスワード強度体験 ＆ 日常の罠</span>
+                        </div>
+                        <div class="bg-purple-600 text-white p-3.5 rounded-xl flex items-center gap-3 shadow-sm">
+                            <span class="bg-white text-purple-800 w-7 h-7 rounded-full flex items-center justify-center shrink-0">6</span>
+                            <span>🎮 まとめ ＆ Kahoot!でクイズ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 02 / 15: 【学習目標】情報の技術とセキュリティ ===== -->
+        <section id="slide-1" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-6">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 02 / 15</span>
+                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">学習目標</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-3">
+                    <i class="fa-solid fa-bullseye text-blue-600"></i> 今日の学習ゴール（めあて）
+                </h2>
+
+                <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-4 text-center">
+                    <p class="text-base md:text-xl font-black text-blue-950">
+                        🎯 【目標】情報機器・ネットワークの仕組みと、ネットの罠に対する対策技術を学び、安全に情報機器を扱えるようになろう
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 flex items-center space-x-4">
+                        <div class="bg-blue-600 text-white font-black rounded-xl px-4 py-2.5 text-base shrink-0">目標 1</div>
+                        <div class="flex-grow">
+                            <h3 class="font-bold text-lg md:text-xl text-slate-900"><ruby>情報機器<rt>じょうほうきき</rt></ruby>（ハードウェア・ソフトウェア）と無線通信の働きがわかる</h3>
+                            <p class="text-slate-700 text-sm md:text-base mt-1">入力・CPU・出力の役割やOS・アプリの違い、Wi-FiとBluetoothの特徴を区別しよう。</p>
+                        </div>
+                        <div class="hidden sm:flex text-3xl text-blue-600">
+                            <i class="fa-solid fa-laptop-code"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 flex items-center space-x-4">
+                        <div class="bg-sky-600 text-white font-black rounded-xl px-4 py-2.5 text-base shrink-0">目標 2</div>
+                        <div class="flex-grow">
+                            <h3 class="font-bold text-lg md:text-xl text-slate-900">ネットワークの仕組み・Webの活用・IoT技術を体験して理解する</h3>
+                            <p class="text-slate-700 text-sm md:text-base mt-1">サーバ・プロバイダ・ルータ・LANやブラウザ・URL・IoTの仕組みを操作して確かめよう。</p>
+                        </div>
+                        <div class="hidden sm:flex text-3xl text-sky-600">
+                            <i class="fa-solid fa-network-wired"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 flex items-center space-x-4">
+                        <div class="bg-rose-600 text-white font-black rounded-xl px-4 py-2.5 text-base shrink-0">目標 3</div>
+                        <div class="flex-grow">
+                            <h3 class="font-bold text-lg md:text-xl text-slate-900">情報セキュリティ技術（ウイルス対策・暗号化・認証）と日常の罠への対策を身に付ける</h3>
+                            <p class="text-slate-700 text-sm md:text-base mt-1">ファイアウォール・フィルタリング・SSL・安全なパスワードやフリーWi-Fi・GPSの注意点を知ろう。</p>
+                        </div>
+                        <div class="hidden sm:flex text-3xl text-rose-600">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 03 / 15: 【ハードウェア】入力装置・出力装置・CPU ===== -->
+        <section id="slide-2" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-5">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 03 / 15</span>
+                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">情報機器 ① ハードウェア</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-desktop text-blue-600"></i> ハードウェア：入力・処理（CPU）・出力の仕組み
+                </h2>
+
+                <div class="bg-slate-100 border border-slate-300 rounded-xl p-3 text-sm md:text-base font-bold text-slate-800">
+                    ★ <strong>ハードウェア</strong>：コンピュータ本体や接続された<ruby>周辺装置<rt>しゅうへんそうち</rt></ruby>（手で触れる機械の部分）のこと。
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-4 items-stretch">
+                    <div class="bg-sky-50/80 border-2 border-sky-300 rounded-2xl p-4 flex flex-col justify-between space-y-2">
+                        <div>
+                            <span class="bg-sky-600 text-white text-xs font-black px-3 py-1 rounded-full">① 入力機能（入力装置）</span>
+                            <p class="text-xs md:text-sm font-bold text-slate-800 mt-2">
+                                文字・数値・画像・音声などをコンピュータに入力する装置。
+                            </p>
+                        </div>
+                        <div class="bg-white rounded-xl p-3 border border-sky-200 text-xs md:text-sm font-black text-sky-950 space-y-1">
+                            <div>⌨️ キーボード・マウス・ボタン</div>
+                            <div>🎤 マイク・スキャナー・カメラ</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-indigo-50/80 border-2 border-indigo-400 rounded-2xl p-4 flex flex-col justify-between space-y-2 relative">
+                        <div>
+                            <span class="bg-indigo-600 text-white text-xs font-black px-3 py-1 rounded-full">② 処理の中心：CPU</span>
+                            <p class="text-xs md:text-sm font-bold text-slate-800 mt-2">
+                                <strong>Central Processing Unit</strong>（<ruby>中央演算処理装置<rt>ちゅうおうえんざんしょりそうち</rt></ruby>）。コンピュータの頭脳として計算や制御を行う！
+                            </p>
+                        </div>
+                        <svg viewBox="0 0 220 74" class="w-full h-16 bg-white rounded-xl border border-indigo-200">
+                            <line x1="12" y1="37" x2="72" y2="37" stroke="#0284c7" stroke-width="4" class="animate-flow"/>
+                            <rect x="74" y="14" width="72" height="46" rx="8" fill="#4f46e5" stroke="#1e1b4b" stroke-width="2.5"/>
+                            <text x="110" y="42" text-anchor="middle" font-size="15" font-weight="900" fill="#ffffff">CPU</text>
+                            <line x1="148" y1="37" x2="208" y2="37" stroke="#059669" stroke-width="4" class="animate-flow"/>
+                        </svg>
+                    </div>
+
+                    <div class="bg-emerald-50/80 border-2 border-emerald-300 rounded-2xl p-4 flex flex-col justify-between space-y-2">
+                        <div>
+                            <span class="bg-emerald-600 text-white text-xs font-black px-3 py-1 rounded-full">③ 出力機能（出力装置）</span>
+                            <p class="text-xs md:text-sm font-bold text-slate-800 mt-2">
+                                処理の結果や情報を人やほかの装置に伝える機能。
+                            </p>
+                        </div>
+                        <div class="bg-white rounded-xl p-3 border border-emerald-200 text-xs md:text-sm font-black text-emerald-950 space-y-1">
+                            <div>🖥️ ディスプレイ・プロジェクター</div>
+                            <div>🔊 スピーカー・イヤホン・プリンター</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs md:text-sm font-black text-amber-950">💡 タップで確認：「スキャナー」と「プロジェクター」はどっち？</span>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="showHardwareTip('scanner')" class="bg-sky-600 hover:bg-sky-700 text-white text-xs md:text-sm font-bold px-3.5 py-1.5 rounded-lg">スキャナーを確認</button>
+                        <button type="button" onclick="showHardwareTip('projector')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold px-3.5 py-1.5 rounded-lg">プロジェクターを確認</button>
+                    </div>
+                    <div id="hardware-tip-box" class="w-full text-xs md:text-sm font-bold text-slate-800 bg-white border border-amber-200 rounded-lg px-3 py-2 hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 04 / 15: 【ソフトウェア】OSとアプリケーション ===== -->
+        <section id="slide-3" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-5">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 04 / 15</span>
+                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">情報機器 ② ソフトウェア</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-blue-600"></i> ソフトウェア：<ruby>基本<rt>きほん</rt></ruby>ソフトウェア（OS）とアプリ
+                </h2>
+
+                <div class="bg-slate-100 border border-slate-300 rounded-xl p-3 text-sm md:text-base font-bold text-slate-800">
+                    ★ <strong>ソフトウェア</strong>：ハードウェアを動かすための動作を命令するプログラム。次の2つに分けられます。
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-5">
+                    <div class="bg-blue-50/70 border-2 border-blue-300 rounded-2xl p-5 space-y-3 card-interactive">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-blue-600 text-white font-black px-3 py-1 rounded-full text-xs md:text-sm">① 基本ソフトウェア（OS）</span>
+                            <i class="fa-solid fa-microchip text-2xl text-blue-600"></i>
+                        </div>
+                        <p class="text-sm md:text-base font-bold text-slate-800">
+                            コンピュータを起動すると<strong>最初に動き出し</strong>、全体の土台として機器やアプリを管理するソフトウェア。
+                        </p>
+                        <div class="bg-white rounded-xl p-3.5 border border-blue-200 space-y-1.5">
+                            <div class="text-xs font-black text-blue-700">代表例（OS）</div>
+                            <div class="flex flex-wrap gap-2 text-xs md:text-sm font-black text-slate-800">
+                                <span class="bg-blue-100 px-2.5 py-1 rounded-lg">Windows</span>
+                                <span class="bg-blue-100 px-2.5 py-1 rounded-lg">iOS / macOS</span>
+                                <span class="bg-blue-100 px-2.5 py-1 rounded-lg">Android</span>
+                                <span class="bg-blue-100 px-2.5 py-1 rounded-lg">ChromeOS</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50/70 border-2 border-emerald-300 rounded-2xl p-5 space-y-3 card-interactive">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-emerald-600 text-white font-black px-3 py-1 rounded-full text-xs md:text-sm">② アプリケーションソフトウェア</span>
+                            <i class="fa-solid fa-mobile-screen-button text-2xl text-emerald-600"></i>
+                        </div>
+                        <p class="text-sm md:text-base font-bold text-slate-800">
+                            OSの上で動き、文章作成・連絡・動画視聴・ゲームなど<strong>目的とする作業を行う</strong>ためのソフト（略して<strong>アプリ</strong>）。
+                        </p>
+                        <div class="bg-white rounded-xl p-3.5 border border-emerald-200 space-y-1.5">
+                            <div class="text-xs font-black text-emerald-700">代表例（アプリ）</div>
+                            <div class="flex flex-wrap gap-2 text-xs md:text-sm font-black text-slate-800">
+                                <span class="bg-emerald-100 px-2.5 py-1 rounded-lg">Word / Excel</span>
+                                <span class="bg-emerald-100 px-2.5 py-1 rounded-lg">LINE / インスタ</span>
+                                <span class="bg-emerald-100 px-2.5 py-1 rounded-lg">YouTube</span>
+                                <span class="bg-emerald-100 px-2.5 py-1 rounded-lg">各種ゲームアプリ</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white p-4 rounded-2xl text-center space-y-1">
+                    <div class="text-xs text-sky-300 font-bold">コンピュータが動く3層構造（下から順番に支えている！）</div>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-2 text-xs md:text-sm font-black pt-1">
+                        <span class="bg-slate-700 px-4 py-1.5 rounded-lg border border-slate-500">1階：ハードウェア（機械本体）</span>
+                        <i class="fa-solid fa-arrow-right text-sky-400 hidden sm:inline"></i>
+                        <span class="bg-blue-600 px-4 py-1.5 rounded-lg">2階：基本ソフトウェア（OS）</span>
+                        <i class="fa-solid fa-arrow-right text-emerald-400 hidden sm:inline"></i>
+                        <span class="bg-emerald-600 px-4 py-1.5 rounded-lg">3階：アプリケーション（アプリ）</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 05 / 15: 【無線通信】Wi-FiとBluetoothの比較 ===== -->
+        <section id="slide-4" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-4">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 05 / 15</span>
+                    <span class="bg-sky-50 text-sky-700 border border-sky-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">無線通信の比較</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-tower-broadcast text-sky-600"></i> <ruby>無線通信<rt>むせんつうしん</rt></ruby>：Wi-Fi と Bluetooth の違い
+                </h2>
+
+                <div class="grid md:grid-cols-12 gap-5 items-center">
+                    <div class="md:col-span-7 overflow-x-auto">
+                        <table class="w-full text-left border-collapse rounded-xl overflow-hidden border border-slate-300 text-xs md:text-sm">
+                            <thead>
+                                <tr class="bg-slate-800 text-white">
+                                    <th class="p-3 w-28">比較項目</th>
+                                    <th class="p-3 bg-indigo-700"><i class="fa-brands fa-bluetooth-b mr-1"></i> Bluetooth</th>
+                                    <th class="p-3 bg-sky-600"><i class="fa-solid fa-wifi mr-1"></i> Wi-Fi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 font-bold">
+                                <tr class="bg-white">
+                                    <td class="p-3 bg-slate-100 text-slate-700">周波数帯</td>
+                                    <td class="p-3 text-indigo-950">2.4GHz</td>
+                                    <td class="p-3 text-sky-950">2.4GHz、5GHz</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 bg-slate-100 text-slate-700">接続性</td>
+                                    <td class="p-3 text-emerald-700">素早くつながる（ペアリング）</td>
+                                    <td class="p-3 text-amber-800">手続きがやや複雑（パスワード等）</td>
+                                </tr>
+                                <tr class="bg-white">
+                                    <td class="p-3 bg-slate-100 text-slate-700">セキュリティ</td>
+                                    <td class="p-3 text-slate-700">やや低い</td>
+                                    <td class="p-3 text-blue-700">比較的高い（暗号化が強い）</td>
+                                </tr>
+                                <tr class="bg-slate-50">
+                                    <td class="p-3 bg-slate-100 text-slate-700">適する用途</td>
+                                    <td class="p-3 text-slate-800">ワイヤレスイヤホン、キーボード、マウス等の周辺機器接続</td>
+                                    <td class="p-3 text-slate-800">PC・スマホ同士のデータ通信、動画などの大容量配信</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="md:col-span-5 bg-slate-50 p-4 rounded-2xl border border-slate-300 space-y-2">
+                        <h3 class="text-sm font-black text-slate-900 text-center">📊 Wi-Fi と Bluetooth の特性スコア比較</h3>
+                        <div class="h-48 relative bg-white p-2 rounded-xl border border-slate-200">
+                            <canvas id="wireless-compare-chart"></canvas>
+                        </div>
+                        <p class="text-xs font-bold text-slate-600 text-center">
+                            ※ 大容量通信・距離は<strong>Wi-Fi</strong>、省電力・手軽な機器接続は<strong>Bluetooth</strong>が得意！
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 06 / 15: 【体験シミュレーター】通信速度＆データ転送ラボ ===== -->
+        <section id="slide-5" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-4">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 06 / 15</span>
+                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">体験シミュレーター</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="text-xl md:text-2xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-gauge-high text-blue-600"></i> 通信方式 ＆ データ転送シミュレーター
+                    </h2>
+                    <span class="text-xs md:text-sm font-bold bg-blue-50 text-blue-800 px-3 py-1 rounded-lg border border-blue-200">
+                        📡 通信方式とデータ量を変えて転送時間を比べよう！
+                    </span>
+                </div>
+
+                <div class="grid md:grid-cols-12 gap-4 items-stretch">
+                    <div class="md:col-span-7 bg-slate-900 rounded-2xl p-4 flex flex-col justify-between border-2 border-slate-700 shadow-inner space-y-3">
+                        <div id="net-sim-banner" class="bg-sky-500/20 border border-sky-400 text-sky-200 text-xs md:text-sm font-bold px-3 py-2 rounded-xl text-center">
+                            🚀 Wi-Fi（5GHz）選択中：大容量の動画データ（500MB）も約8秒で快適ダウンロード！
+                        </div>
+
+                        <svg viewBox="0 0 420 155" class="w-full h-36">
+                            <rect x="24" y="34" width="64" height="84" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+                            <text x="56" y="72" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">サーバ</text>
+                            <text x="56" y="90" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="bold">データ送信</text>
+
+                            <line id="net-sim-pipe" x1="94" y1="76" x2="320" y2="76" stroke="#38bdf8" stroke-width="10" stroke-linecap="round" class="animate-flow"/>
+                            <rect x="142" y="20" width="136" height="30" rx="15" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                            <text id="net-sim-speed-badge" x="210" y="39" text-anchor="middle" fill="#fde047" font-size="12" font-weight="900">実効速度: 500 Mbps</text>
+
+                            <rect x="142" y="104" width="136" height="30" rx="15" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+                            <text id="net-sim-time-badge" x="210" y="123" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">転送時間: 8.0 秒</text>
+
+                            <rect x="326" y="38" width="70" height="76" rx="10" fill="#f8fafc" stroke="#2563eb" stroke-width="3"/>
+                            <text x="361" y="73" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">あなたの</text>
+                            <text x="361" y="90" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="900">端末</text>
+                        </svg>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="setNetMode('bt')" id="btn-mode-bt" class="bg-slate-700 hover:bg-indigo-600 text-white font-black py-2 px-2 rounded-xl text-xs md:text-sm transition">
+                                Bluetooth (約2Mbps)
+                            </button>
+                            <button type="button" onclick="setNetMode('wifi24')" id="btn-mode-wifi24" class="bg-slate-700 hover:bg-sky-600 text-white font-black py-2 px-2 rounded-xl text-xs md:text-sm transition">
+                                Wi-Fi 2.4GHz (100Mbps)
+                            </button>
+                            <button type="button" onclick="setNetMode('wifi5')" id="btn-mode-wifi5" class="bg-blue-600 text-white font-black py-2 px-2 rounded-xl text-xs md:text-sm ring-2 ring-yellow-300 transition">
+                                Wi-Fi 5GHz (500Mbps)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 flex flex-col justify-between gap-3">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-300 space-y-2">
+                            <div class="flex justify-between text-xs md:text-sm font-black text-slate-800">
+                                <span>📦 送信するデータ量（MB）:</span>
+                                <span id="data-size-label" class="text-blue-600">500 MB（HD動画1本）</span>
+                            </div>
+                            <input type="range" id="data-size-slider" min="10" max="1000" step="10" value="500" class="w-full bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            <div class="flex justify-between text-[11px] font-bold text-slate-500">
+                                <span>10MB (音楽1曲)</span>
+                                <span>500MB (動画)</span>
+                                <span>1000MB (大型アプリ)</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex-grow flex flex-col justify-center">
+                            <div class="text-xs font-bold text-slate-600 text-center mb-1">⏱️ 通信方式ごとの転送時間比較（秒・短いほど速い）</div>
+                            <div class="h-32 relative">
+                                <canvas id="net-transfer-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 07 / 15: 【ネットワーク】動画が届く4つの仕組み ===== -->
+        <section id="slide-6" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-4">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 07 / 15</span>
+                    <span class="bg-blue-50 text-blue-700 border border-blue-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">情報通信ネットワーク</span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="text-xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project text-blue-600"></i> 動画が見られるまでの「4つの重要用語」
+                    </h2>
+                    <span class="text-xs md:text-sm font-bold bg-blue-100 text-blue-900 px-3 py-1 rounded-full border border-blue-300">
+                        👇 各要素をタップすると詳しい役割を確認できます
+                    </span>
+                </div>
+
+                <div class="bg-slate-900 p-4 rounded-2xl border-2 border-slate-700 space-y-3">
+                    <svg viewBox="0 0 650 205" class="w-full h-44 md:h-48">
+                        <g onclick="selectNetTerm(0)" class="cursor-pointer">
+                            <rect x="24" y="16" width="120" height="32" rx="6" fill="#dc2626"/>
+                            <text x="84" y="37" text-anchor="middle" font-size="14" font-weight="900" fill="#ffffff">動画サイト</text>
+                            <rect x="34" y="56" width="100" height="86" rx="8" fill="#475569" stroke="#38bdf8" stroke-width="2.5"/>
+                            <line x1="46" y1="74" x2="122" y2="74" stroke="#94a3b8" stroke-width="4"/>
+                            <line x1="46" y1="96" x2="122" y2="96" stroke="#94a3b8" stroke-width="4"/>
+                            <line x1="46" y1="118" x2="122" y2="118" stroke="#94a3b8" stroke-width="4"/>
+                            <rect x="16" y="152" width="136" height="34" rx="8" fill="#1e293b" stroke="#fde047" stroke-width="2.5"/>
+                            <text x="84" y="174" text-anchor="middle" font-size="14" font-weight="900" fill="#fde047">① サーバ</text>
+                        </g>
+
+                        <line x1="150" y1="100" x2="255" y2="100" stroke="#38bdf8" stroke-width="5" class="animate-flow"/>
+                        <text x="202" y="88" text-anchor="middle" font-size="10" font-weight="bold" fill="#bae6fd">データを送信</text>
+
+                        <g onclick="selectNetTerm(1)" class="cursor-pointer">
+                            <rect x="205" y="10" width="200" height="44" rx="22" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+                            <text x="305" y="37" text-anchor="middle" font-size="14" font-weight="900" fill="#1d4ed8">② プロバイダ（接続会社）</text>
+                        </g>
+
+                        <g onclick="selectNetTerm(2)" class="cursor-pointer">
+                            <rect x="285" y="72" width="40" height="68" rx="6" fill="#334155" stroke="#38bdf8" stroke-width="2.5"/>
+                            <line x1="305" y1="72" x2="305" y2="54" stroke="#94a3b8" stroke-width="4"/>
+                            <rect x="237" y="152" width="136" height="34" rx="8" fill="#1e293b" stroke="#fde047" stroke-width="2.5"/>
+                            <text x="305" y="174" text-anchor="middle" font-size="14" font-weight="900" fill="#fde047">③ ルータ</text>
+                        </g>
+
+                        <line x1="340" y1="100" x2="435" y2="100" stroke="#10b981" stroke-width="5" class="animate-flow"/>
+                        <text x="388" y="88" text-anchor="middle" font-size="10" font-weight="bold" fill="#a7f3d0">データを送信</text>
+
+                        <g onclick="selectNetTerm(3)" class="cursor-pointer">
+                            <ellipse cx="535" cy="102" rx="92" ry="86" fill="#0f172a" stroke="#10b981" stroke-width="2.5"/>
+                            <text x="535" y="45" text-anchor="middle" font-size="14" font-weight="900" fill="#6ee7b7">④ LAN（家庭内網）</text>
+                            <rect x="482" y="72" width="32" height="54" rx="4" fill="#ffffff"/>
+                            <rect x="530" y="78" width="54" height="36" rx="4" fill="#ffffff"/>
+                            <text x="535" y="154" text-anchor="middle" font-size="10" font-weight="bold" fill="#cbd5e1">自宅の情報機器</text>
+                        </g>
+                    </svg>
+
+                    <div class="bg-slate-800 border border-slate-600 rounded-xl p-3.5 text-white flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="space-y-0.5">
+                            <div id="net-term-title" class="text-sm md:text-base font-black text-amber-300">① サーバ（Server）</div>
+                            <div id="net-term-desc" class="text-xs md:text-sm text-slate-200">サービスや動画データの提供を行うコンピュータのこと。自分のPCから要求すると、動画の保存先であるサーバが応答して動画が再生されます。</div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 shrink-0">
+                            <button type="button" onclick="selectNetTerm(0)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-black">① サーバ</button>
+                            <button type="button" onclick="selectNetTerm(1)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-black">② プロバイダ</button>
+                            <button type="button" onclick="selectNetTerm(2)" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-black">③ ルータ</button>
+                            <button type="button" onclick="selectNetTerm(3)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-black">④ LAN</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 08 / 15: 【Web活用】ブラウザ・検索エンジン・URL ===== -->
+        <section id="slide-7" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-5">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 08 / 15</span>
+                    <span class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">Webページとインターネットの活用法</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-globe text-blue-600"></i> Webページを見る3つの仕組み（ブラウザ・検索エンジン・URL）
+                </h2>
+
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="bg-blue-50/70 border-2 border-blue-300 rounded-2xl p-4 space-y-2 card-interactive">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-blue-600 text-white text-xs md:text-sm font-black px-3 py-1 rounded-full">① ブラウザソフトウェア</span>
+                            <i class="fa-solid fa-window-maximize text-xl text-blue-600"></i>
+                        </div>
+                        <p class="text-xs md:text-sm font-bold text-slate-800 leading-relaxed">
+                            文章・画像・動画で構成されたWebページを画面に<ruby>閲覧<rt>えつらん</rt></ruby>（表示）するために必要な<strong>アプリ（ソフト）</strong>。
+                        </p>
+                        <div class="bg-white rounded-xl p-2.5 border border-blue-200 text-xs font-black text-blue-950">
+                            例：Google Chrome、Safari、Microsoft Edge など
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50/70 border-2 border-emerald-300 rounded-2xl p-4 space-y-2 card-interactive">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-emerald-600 text-white text-xs md:text-sm font-black px-3 py-1 rounded-full">② <ruby>検索<rt>けんさく</rt></ruby>エンジン</span>
+                            <i class="fa-solid fa-magnifying-glass text-xl text-emerald-600"></i>
+                        </div>
+                        <p class="text-xs md:text-sm font-bold text-slate-800 leading-relaxed">
+                            インターネット上に公開された無数のWebページから、目的のページを探すために<strong>キーワード検索</strong>を利用するWebサイト（仕組み）。
+                        </p>
+                        <div class="bg-white rounded-xl p-2.5 border border-emerald-200 text-xs font-black text-emerald-950">
+                            例：Google検索、Yahoo! JAPAN、Bing など
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50/70 border-2 border-amber-300 rounded-2xl p-4 space-y-2 card-interactive">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-amber-600 text-white text-xs md:text-sm font-black px-3 py-1 rounded-full">③ URL（ユーアールエル）</span>
+                            <i class="fa-solid fa-location-dot text-xl text-amber-600"></i>
+                        </div>
+                        <p class="text-xs md:text-sm font-bold text-slate-800 leading-relaxed">
+                            Webページの<strong>「住所」</strong>にあたる文字の<ruby>羅列<rt>られつ</rt></ruby>。アドレスバーに直接入力してもアクセスでき、<code>http://</code> や <code>https://</code> から始まる。
+                        </p>
+                        <div class="bg-white rounded-xl p-2.5 border border-amber-200 text-xs font-black text-amber-950">
+                            🔒 鍵マーク（https）＝SSL暗号化通信で安全！
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 rounded-2xl p-4 border-2 border-slate-600 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-200 font-bold">
+                        <span>🖥️ <strong>模擬ブラウザ画面</strong>：下の3つの場所をタップして働きを確認しよう！</span>
+                        <span class="text-amber-300">※「ブラウザ」の中で「検索エンジン」や「URL」を使います</span>
+                    </div>
+
+                    <div class="bg-white rounded-xl overflow-hidden border-2 border-slate-400 shadow">
+                        <div class="bg-slate-200 px-3 py-2 flex items-center gap-2 border-b border-slate-300">
+                            <div class="flex gap-1.5 shrink-0">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                            </div>
+                            <button type="button" onclick="showWebPartInfo('browser')" class="bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-black px-2.5 py-1 rounded-md shrink-0">
+                                ① ブラウザ (Chrome等)
+                            </button>
+                            <button type="button" onclick="showWebPartInfo('url')" class="flex-grow bg-white hover:bg-amber-50 border border-slate-400 rounded-full px-3 py-1 text-left text-xs font-bold text-slate-800 flex items-center gap-1.5 truncate">
+                                <i class="fa-solid fa-lock text-emerald-600"></i>
+                                <span class="truncate">https://www.google.com/search?q=中学校+技術</span>
+                                <span class="ml-auto bg-amber-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full shrink-0">③ URL欄</span>
+                            </button>
+                        </div>
+
+                        <div class="p-3.5 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <button type="button" onclick="showWebPartInfo('search')" class="w-full sm:w-auto flex-grow bg-white hover:bg-emerald-50 border-2 border-emerald-400 rounded-xl p-2.5 flex items-center justify-between gap-2 text-left">
+                                <div class="flex items-center gap-2">
+                                    <span class="bg-emerald-600 text-white text-[11px] font-black px-2 py-0.5 rounded">② 検索エンジン</span>
+                                    <span class="text-xs md:text-sm font-black text-slate-800">🔍 キーワード：「中学校 技術 ネットワーク」</span>
+                                </div>
+                                <span class="text-xs font-bold text-emerald-700 shrink-0">タップで解説 ›</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="web-part-info" class="bg-slate-900 border border-sky-400/50 rounded-xl p-2.5 text-xs md:text-sm font-bold text-sky-200">
+                        💡 <strong>使い分けのポイント：</strong> パソコンやスマホで最初に開くアプリが<strong>「ブラウザ」</strong>、その中で調べものをするサイトが<strong>「検索エンジン」</strong>、各ページの住所が<strong>「URL」</strong>です！
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 09 / 15: 【IoT体験】スマートホーム操作ラボ ===== -->
+        <section id="slide-8" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-4">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 09 / 15</span>
+                    <span class="bg-sky-50 text-sky-700 border border-sky-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">インターネットの最先端技術 ＆ 体験ラボ</span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-house-signal text-blue-600"></i> <strong>IoT</strong>（<ruby>物<rt>もの</rt></ruby>のインターネット）体験ラボ
+                    </h2>
+                    <span class="text-xs md:text-sm font-bold bg-sky-100 text-sky-900 px-3 py-1 rounded-full border border-sky-300">
+                        🤖 IoT ＝ 身の回りの「物」をスマホやネットにつなぐ技術
+                    </span>
+                </div>
+
+                <div class="bg-slate-100 border border-slate-300 rounded-xl p-3 text-xs md:text-sm font-bold text-slate-800">
+                    ★ <strong>IoT（Internet of Things）</strong>：家庭の家電や自動車・電車・工場の機械などをインターネットにつなぎ、遠隔操作やデータ収集・自動化を行う技術。（例：アレクサ、OK Google、スイッチボット、ルンバなど）
+                </div>
+
+                <div class="bg-slate-900 rounded-2xl p-4 border-2 border-sky-500 text-white space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="text-sm md:text-base font-black text-sky-300">
+                            📱 家電をIoT化したら？ボタンをタップして遠隔操作・自動化を体験しよう！
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="applyIotScene('morning')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black px-3 py-1.5 rounded-lg shadow">☀️ 朝おきた！一括モード</button>
+                            <button type="button" onclick="applyIotScene('outing')" class="bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black px-3 py-1.5 rounded-lg shadow">🚶 お出かけ一括モード</button>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-12 gap-4 items-center">
+                        <div class="md:col-span-7 bg-slate-800 rounded-xl p-3 border border-slate-600">
+                            <svg viewBox="0 0 420 175" class="w-full h-40">
+                                <rect id="iot-room-bg" x="12" y="12" width="396" height="150" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+
+                                <rect x="32" y="26" width="110" height="32" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+                                <circle id="iot-ac-lamp" cx="128" cy="42" r="4" fill="#64748b"/>
+                                <text x="76" y="46" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">エアコン</text>
+                                <g id="iot-ac-wind" opacity="0">
+                                    <path d="M50,64 Q45,76 55,84" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" class="animate-flow"/>
+                                    <path d="M85,64 Q80,76 90,84" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" class="animate-flow"/>
+                                    <path d="M120,64 Q115,76 125,84" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" class="animate-flow"/>
+                                </g>
+
+                                <rect x="255" y="24" width="130" height="78" rx="4" fill="#0284c7" stroke="#e2e8f0" stroke-width="3"/>
+                                <circle cx="355" cy="46" r="12" fill="#fde047"/>
+                                <rect id="iot-curtain-left" x="255" y="24" width="65" height="78" fill="#f43f5e" stroke="#be123c" stroke-width="1.5"/>
+                                <rect id="iot-curtain-right" x="320" y="24" width="65" height="78" fill="#f43f5e" stroke="#be123c" stroke-width="1.5"/>
+                                <text x="320" y="116" text-anchor="middle" font-size="10" font-weight="bold" fill="#cbd5e1">スマートカーテン</text>
+
+                                <g id="iot-cleaner-group" transform="translate(40, 128)">
+                                    <ellipse cx="28" cy="14" rx="26" ry="11" fill="#334155" stroke="#38bdf8" stroke-width="2.5"/>
+                                    <circle cx="28" cy="12" r="4" fill="#22c55e" class="animate-glow"/>
+                                    <text x="28" y="-3" text-anchor="middle" font-size="9" font-weight="bold" fill="#fde047">掃除機</text>
+                                </g>
+
+                                <rect x="295" y="122" width="90" height="32" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                                <text id="iot-fridge-text" x="340" y="142" text-anchor="middle" font-size="10" font-weight="900" fill="#0369a1">🧊 食材: 適正</text>
+                            </svg>
+                        </div>
+
+                        <div class="md:col-span-5 grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="toggleIotDevice('ac')" id="btn-iot-ac" class="bg-slate-800 hover:bg-slate-700 border-2 border-slate-500 rounded-xl p-3 text-left transition">
+                                <div class="text-xs text-slate-400 font-bold">電源の遠隔操作</div>
+                                <div class="text-sm font-black mt-0.5">❄️ エアコン: <span id="state-iot-ac" class="text-slate-300">OFF</span></div>
+                            </button>
+
+                            <button type="button" onclick="toggleIotDevice('curtain')" id="btn-iot-curtain" class="bg-slate-800 hover:bg-slate-700 border-2 border-slate-500 rounded-xl p-3 text-left transition">
+                                <div class="text-xs text-slate-400 font-bold">自動開閉</div>
+                                <div class="text-sm font-black mt-0.5">🪟 カーテン: <span id="state-iot-curtain" class="text-slate-300">閉</span></div>
+                            </button>
+
+                            <button type="button" onclick="toggleIotDevice('cleaner')" id="btn-iot-cleaner" class="bg-slate-800 hover:bg-slate-700 border-2 border-slate-500 rounded-xl p-3 text-left transition">
+                                <div class="text-xs text-slate-400 font-bold">掃除の自動化</div>
+                                <div class="text-sm font-black mt-0.5">🧹 掃除機: <span id="state-iot-cleaner" class="text-slate-300">待機中</span></div>
+                            </button>
+
+                            <button type="button" onclick="toggleIotDevice('fridge')" id="btn-iot-fridge" class="bg-slate-800 hover:bg-slate-700 border-2 border-slate-500 rounded-xl p-3 text-left transition">
+                                <div class="text-xs text-slate-400 font-bold">適量の計算</div>
+                                <div class="text-sm font-black mt-0.5">🧊 冷蔵庫: <span id="state-iot-fridge" class="text-sky-300">適量OK</span></div>
+                            </button>
+
+                            <div id="iot-live-log" class="col-span-2 bg-slate-800/90 border border-sky-400/50 rounded-xl p-2.5 text-xs font-bold text-sky-200">
+                                📱 ボタンを押すと、インターネット経由で家電へ命令が送信されます！
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 10 / 15: 【情報モラル体験】SNS投稿から特定シミュレーション ===== -->
+        <section id="slide-9" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-4">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 10 / 15</span>
+                    <span class="bg-rose-50 text-rose-700 border border-rose-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">情報モラル体験ラボ</span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="text-xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass-location text-rose-600"></i> 体験：SNSの投稿から<ruby>個人情報<rt>こじんじょうほう</rt></ruby>はどう特定される？
+                    </h2>
+                    <span class="text-xs md:text-sm font-bold bg-rose-100 text-rose-900 px-3 py-1 rounded-full border border-rose-300">
+                        👇 投稿内の「危険なヒント」を3つタップして見つけよう！
+                    </span>
+                </div>
+
+                <div class="grid md:grid-cols-12 gap-4 items-stretch">
+                    <div class="md:col-span-7 bg-amber-50/70 border-2 border-amber-300 rounded-2xl p-4 space-y-3 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="bg-amber-600 text-white text-xs font-black px-3 py-1 rounded-full">パターン① 写真や投稿からの推測体験</span>
+                                <span id="sns-clue-count" class="text-xs font-black text-rose-700">発見したヒント: 0 / 3</span>
+                            </div>
+
+                            <div class="bg-white border-2 border-slate-300 rounded-2xl p-3.5 shadow-sm space-y-2.5">
+                                <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+                                    <div class="w-8 h-8 rounded-full bg-blue-600 text-white font-black flex items-center justify-center text-xs">中学生</div>
+                                    <div>
+                                        <div class="text-xs font-black text-slate-900">@tanaka_soccer_13</div>
+                                        <div class="text-[10px] text-slate-500">公開アカウント・全体公開</div>
+                                    </div>
+                                </div>
+
+                                <p class="text-xs md:text-sm font-bold text-slate-800 leading-relaxed">
+                                    「今日（<button type="button" onclick="revealSnsClue(0, this)" class="bg-amber-100 hover:bg-rose-200 border border-amber-400 px-1.5 py-0.5 rounded font-black text-amber-950 underline decoration-dotted transition">5月12日(金)の運動会</button>）めっちゃ楽しかった！<br>
+                                    <button type="button" onclick="revealSnsClue(1, this)" class="bg-amber-100 hover:bg-rose-200 border border-amber-400 px-1.5 py-0.5 rounded font-black text-amber-950 underline decoration-dotted transition">13歳になりました！お祝いに横浜のスシロー</button>行ったよ🍣」
+                                </p>
+
+                                <div class="bg-slate-100 rounded-xl p-2.5 border border-slate-300 flex items-center justify-between gap-2">
+                                    <span class="text-xs font-bold text-slate-700">📸 投稿された自撮り・風景写真：</span>
+                                    <button type="button" onclick="revealSnsClue(2, this)" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-3 py-1.5 rounded-lg shadow transition">
+                                        🔍 瞳の反射・マンホールを拡大
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="sns-profile-result" class="bg-slate-900 text-white rounded-xl p-3 text-xs space-y-1">
+                            <div id="sns-profile-header" class="text-amber-300 font-black">🕵️ ネット上の第三者が推測できる情報：</div>
+                            <div id="sns-clue-0" class="text-slate-400">・学校行事：？？？</div>
+                            <div id="sns-clue-1" class="text-slate-400">・年齢と生活圏：？？？</div>
+                            <div id="sns-clue-2" class="text-slate-400">・家のまわりの住所：？？？</div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-5 bg-rose-50/70 border-2 border-rose-300 rounded-2xl p-4 space-y-2.5 flex flex-col justify-between">
+                        <div class="space-y-2.5">
+                            <span class="bg-rose-600 text-white text-xs font-black px-3 py-1 rounded-full">パターン② 訴えられた場合（警察・プロバイダ）</span>
+                            <div class="space-y-2 text-xs md:text-sm font-bold text-slate-800">
+                                <div class="bg-white p-2.5 rounded-xl border border-rose-200 flex items-center gap-2">
+                                    <span class="bg-rose-600 text-white w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs">1</span>
+                                    <span>被害者が警察等に相談し、<strong>プロバイダ</strong>へ発信者の問い合わせをする。</span>
+                                </div>
+                                <div class="bg-white p-2.5 rounded-xl border border-rose-200 flex items-center gap-2">
+                                    <span class="bg-rose-600 text-white w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs">2</span>
+                                    <span>プロバイダが<strong>IPアドレス</strong>から利用した情報機器を特定する。</span>
+                                </div>
+                                <div class="bg-white p-2.5 rounded-xl border border-rose-200 flex items-center gap-2">
+                                    <span class="bg-rose-600 text-white w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs">3</span>
+                                    <span>登録されている<strong>住所・氏名・電話番号</strong>を特定し、逮捕などの流れになる。</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 text-white p-3 rounded-xl text-xs font-bold leading-relaxed">
+                            💡 <strong>IPアドレスとは？</strong>：インターネットを利用するときにプロバイダから貸し出される<strong>「ネット内の住所」</strong>のようなもの。匿名でも必ず記録が残ります！
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 11 / 15: 【セキュリティ ①】コンピュータウイルスと対処法 + 偽ウイルス体験 ===== -->
+        <section id="slide-10" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-4">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 11 / 15</span>
+                    <span class="bg-rose-50 text-rose-700 border border-rose-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">情報セキュリティ技術 ① ＆ 体験</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-bug text-rose-600"></i> コンピュータウイルスと感染時の正しい対処法
+                </h2>
+
+                <div class="bg-rose-50 border-2 border-rose-300 rounded-xl p-3 text-sm md:text-base font-bold text-rose-950">
+                    ★ <strong>コンピュータウイルス</strong>：第三者のプログラムやデータベースに対して<strong>意図的に何らかの被害を及ぼすように作られたプログラム</strong>。
+                </div>
+
+                <div class="grid md:grid-cols-12 gap-4 items-stretch">
+                    <!-- 左カラム：主な症状 ＋ 偽ウイルス感染体験サイト -->
+                    <div class="md:col-span-5 flex flex-col justify-between gap-3">
+                        <div class="bg-amber-50/80 border-2 border-amber-300 rounded-2xl p-3.5 space-y-2">
+                            <span class="bg-amber-600 text-white text-xs md:text-sm font-black px-3 py-1 rounded-full">⚠️ 感染した際の主な症状</span>
+                            <ul class="mt-2 space-y-1.5 text-xs md:text-sm font-bold text-slate-800">
+                                <li class="bg-white p-1.5 px-2.5 rounded-lg border border-amber-200">🔄 パソコンが急に再起動する</li>
+                                <li class="bg-white p-1.5 px-2.5 rounded-lg border border-amber-200">🐢 パソコンの動作が急に重くなる</li>
+                                <li class="bg-white p-1.5 px-2.5 rounded-lg border border-amber-200">💥 使っているアプリが急に落ちる・フリーズする</li>
+                                <li class="bg-white p-1.5 px-2.5 rounded-lg border border-amber-200">🚨 デスクトップに怪しい広告が表示される</li>
+                            </ul>
+                        </div>
+
+                        <!-- 偽ウイルス感染体験サイト誘導カード -->
+                        <div class="bg-gradient-to-br from-rose-600 to-red-700 text-white rounded-2xl p-3.5 border-2 border-rose-800 shadow-md space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="bg-yellow-300 text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-full">🧪 安全体験シミュレーション</span>
+                                <span class="text-[11px] font-bold text-rose-100">※本物のウイルスではありません</span>
+                            </div>
+                            <p class="text-xs font-bold leading-snug text-rose-50">
+                                怪しいサイトの<strong>「皆さんにプレゼントです」</strong>ボタンを押すとどうなる？偽のウイルス警告画面を体験しよう！
+                            </p>
+                            <a href="https://y05248266-create.github.io/uirusu/" target="_blank" rel="noopener noreferrer" class="w-full bg-white hover:bg-yellow-100 active:scale-95 text-rose-700 font-black py-2 px-3 rounded-xl text-xs md:text-sm shadow flex items-center justify-center gap-2 transition">
+                                <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                                <span>偽ウイルス感染体験サイトを開く</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 右カラム：対処3ステップ ＋ セキュリティホール解説 -->
+                    <div class="md:col-span-7 flex flex-col justify-between gap-3">
+                        <div class="bg-slate-900 text-white rounded-2xl p-4 border-2 border-slate-700 space-y-2.5">
+                            <div class="text-sm md:text-base font-black text-sky-300">
+                                🚑 ウイルスに感染したときの対処3ステップ
+                            </div>
+                            <div class="space-y-2 text-xs md:text-sm font-bold">
+                                <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-600 flex items-center gap-2.5">
+                                    <span class="bg-rose-600 text-white px-2.5 py-0.5 rounded-full text-xs font-black shrink-0">手順①</span>
+                                    <span>LANケーブルを抜く・Wi-Fiを切るなどして<strong>ネットワークから切り離す</strong>（他の機器へ広げない！）</span>
+                                </div>
+                                <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-600 flex items-center gap-2.5">
+                                    <span class="bg-blue-600 text-white px-2.5 py-0.5 rounded-full text-xs font-black shrink-0">手順②</span>
+                                    <span><strong>セキュリティ対策ソフトウェア</strong>でウイルスを検出・駆除する</span>
+                                </div>
+                                <div class="bg-slate-800 p-2.5 rounded-xl border border-slate-600 flex items-center gap-2.5">
+                                    <span class="bg-amber-600 text-white px-2.5 py-0.5 rounded-full text-xs font-black shrink-0">手順③</span>
+                                    <span>駆除できない場合は<strong>コンピュータを初期化</strong>する（動かない時は電源ボタン長押しで電源を切る）</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50 border-2 border-blue-300 rounded-2xl p-3.5 text-xs md:text-sm font-bold text-slate-800">
+                            🛡️ <strong>セキュリティ対策ソフト ＆ セキュリティホール：</strong>
+                            システム上の弱点や仕様上の問題点（<strong>セキュリティホール</strong>）を狙って侵入するウイルスを防ぐため、常に<strong>最新版のソフトウェアにアップデート</strong>しよう！
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 12 / 15: 【セキュリティ ②】ファイアウォール・フィルタリング・SSL・バックアップ ===== -->
+        <section id="slide-11" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-4">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 12 / 15</span>
+                    <span class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">情報セキュリティ技術 ②</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-fire-flame-curved text-orange-600"></i> 4つの重要な情報セキュリティ技術
+                </h2>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-orange-50/70 border-2 border-orange-300 rounded-2xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-orange-600 text-white text-xs md:text-sm font-black px-3 py-1 rounded-full">① ファイアウォール（防火壁）</span>
+                            <span class="text-xs font-black text-orange-900 bg-white px-2.5 py-0.5 rounded-full border border-orange-200">ネットワークを守る！</span>
+                        </div>
+                        <svg viewBox="0 0 320 82" class="w-full h-20 bg-white rounded-xl border border-orange-200">
+                            <rect x="14" y="18" width="76" height="46" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                            <text x="52" y="45" text-anchor="middle" font-size="11" font-weight="900" fill="#1e3a8a">学校・社内LAN</text>
+                            <line x1="94" y1="41" x2="140" y2="41" stroke="#2563eb" stroke-width="3" class="animate-flow"/>
+                            <rect x="144" y="10" width="32" height="62" rx="4" fill="#ea580c" stroke="#9a3412" stroke-width="2"/>
+                            <text x="160" y="46" text-anchor="middle" font-size="16">🔥</text>
+                            <line x1="180" y1="41" x2="226" y2="41" stroke="#dc2626" stroke-width="3" stroke-dasharray="4 4"/>
+                            <rect x="230" y="18" width="76" height="46" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+                            <text x="268" y="45" text-anchor="middle" font-size="11" font-weight="900" fill="#0f172a">インターネット</text>
+                        </svg>
+                        <p class="text-xs md:text-sm font-bold text-slate-800">
+                            外部との通信が安全か判断して一定条件で制限し、<strong>内部のネットワークの安全を維持</strong>する仕組み（ルータやOSの機能）。
+                        </p>
+                    </div>
+
+                    <div class="bg-sky-50/70 border-2 border-sky-300 rounded-2xl p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-sky-600 text-white text-xs md:text-sm font-black px-3 py-1 rounded-full">② フィルタリングソフト</span>
+                            <span class="text-xs font-black text-sky-900 bg-white px-2.5 py-0.5 rounded-full border border-sky-200">人（利用者）を守る！</span>
+                        </div>
+                        <svg viewBox="0 0 320 82" class="w-full h-20 bg-white rounded-xl border border-sky-200">
+                            <rect x="14" y="10" width="84" height="26" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+                            <text x="56" y="27" text-anchor="middle" font-size="10" font-weight="900" fill="#991b1b">❌ 有害サイト</text>
+                            <rect x="14" y="46" width="84" height="26" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+                            <text x="56" y="63" text-anchor="middle" font-size="10" font-weight="900" fill="#166534">⭕ 安全サイト</text>
+                            <line x1="102" y1="23" x2="140" y2="23" stroke="#dc2626" stroke-width="3"/>
+                            <line x1="140" y1="12" x2="140" y2="34" stroke="#dc2626" stroke-width="4"/>
+                            <line x1="102" y1="59" x2="210" y2="59" stroke="#16a34a" stroke-width="3" class="animate-flow"/>
+                            <rect x="216" y="18" width="90" height="46" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                            <text x="261" y="45" text-anchor="middle" font-size="11" font-weight="900" fill="#0369a1">🧒 利用者・端末</text>
+                        </svg>
+                        <p class="text-xs md:text-sm font-bold text-slate-800">
+                            違法性・有害性が高いWebページへのアクセスを制限・遮断するソフト。悪質なページを開こうとすると制限画面が出ます。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-emerald-50/70 border-2 border-emerald-300 rounded-2xl p-4 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-emerald-600 text-white text-xs md:text-sm font-black px-3 py-1 rounded-full">③ SSL（通信の暗号化技術）</span>
+                            <span class="text-xs font-black text-emerald-800">🔓 https:// の「s」を確認！</span>
+                        </div>
+                        <p class="text-xs md:text-sm font-bold text-slate-800">
+                            ネットショッピングや銀行サービスで氏名・住所・パスワードを送信する際、<strong>情報を暗号化</strong>して第三者に読み取られないようにする技術。
+                        </p>
+                    </div>
+
+                    <div class="bg-indigo-50/70 border-2 border-indigo-300 rounded-2xl p-4 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-indigo-600 text-white text-xs md:text-sm font-black px-3 py-1 rounded-full">④ バックアップ（予備保存）</span>
+                            <span class="text-xs font-black text-indigo-800">💾 故障・ウイルスに備える！</span>
+                        </div>
+                        <p class="text-xs md:text-sm font-bold text-slate-800">
+                            重要なデータやシステムが壊れたり失われたりした場合に備え、<strong>コピーしたデータを別の場所に保存</strong>したり予備のシステムを用意したりすること。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 13 / 15: 【体験ラボ】安全なパスワード判定 ＆ 認証システム ===== -->
+        <section id="slide-12" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-4">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 13 / 15</span>
+                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">認証システム ＆ パスワード強度体験</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-key text-amber-500"></i> 認証システム ＆ 安全なパスワード作成体験
+                </h2>
+
+                <div class="grid md:grid-cols-12 gap-5 items-stretch">
+                    <div class="md:col-span-6 bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-3 flex flex-col justify-between">
+                        <div class="space-y-2">
+                            <span class="bg-blue-600 text-white text-xs font-black px-3 py-1 rounded-full">認証システムとは？</span>
+                            <p class="text-xs md:text-sm font-bold text-slate-800">
+                                本人であることを確認する仕組み。<strong>ユーザIDとパスワード</strong>のほか、指紋・顔などの身体的特徴を使う<strong>生体認証</strong>（指紋認証・顔認証）も普及しています。
+                            </p>
+                        </div>
+
+                        <div class="bg-white border border-blue-200 rounded-xl p-3.5 space-y-1.5">
+                            <div class="text-xs md:text-sm font-black text-blue-900">🔑 安全なパスワードの4つの鉄則：</div>
+                            <ul class="text-xs md:text-sm font-bold text-slate-700 space-y-1">
+                                <li>① <strong>最低でも10文字以上</strong>の文字数で構成されている</li>
+                                <li>② 数字や <code>@</code>、<code>%</code>、<code>!</code> などの<strong>記号</strong>を混ぜている</li>
+                                <li>③ アルファベットの<strong>大文字と小文字の両方</strong>を入れている</li>
+                                <li>④ <strong>サービスごとに違うパスワード</strong>を設定している</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-6 bg-slate-900 text-white rounded-2xl p-4 border-2 border-blue-500 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-black text-sky-300">🧪 パスワード強度チェッカー体験</span>
+                                <span class="text-[11px] text-amber-300 font-bold">※架空のパスワードを試そう！</span>
+                            </div>
+
+                            <input type="text" id="pw-test-input" oninput="evaluatePasswordStrength()" placeholder="例：Gijutsu@2026! を入力してみよう" class="w-full bg-slate-800 border-2 border-slate-500 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm md:text-base font-black text-white outline-none">
+
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="setSamplePw('123456')" class="bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">危険例: 123456</button>
+                                <button type="button" onclick="setSamplePw('yokohama1')" class="bg-amber-600/80 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">弱い例: yokohama1</button>
+                                <button type="button" onclick="setSamplePw('Tech@Chu1_2026!')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-2.5 py-1 rounded-lg">強力例: Tech@Chu1_2026!</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                            <div id="pw-cond-len" class="bg-slate-800 border border-slate-600 rounded-lg p-2 text-slate-400">⬜ 10文字以上（現在 0文字）</div>
+                            <div id="pw-cond-num" class="bg-slate-800 border border-slate-600 rounded-lg p-2 text-slate-400">⬜ 数字を含む（0〜9）</div>
+                            <div id="pw-cond-sym" class="bg-slate-800 border border-slate-600 rounded-lg p-2 text-slate-400">⬜ 記号を含む（@ % ! 等）</div>
+                            <div id="pw-cond-case" class="bg-slate-800 border border-slate-600 rounded-lg p-2 text-slate-400">⬜ 大文字＋小文字の両方</div>
+                        </div>
+
+                        <div class="bg-slate-800 rounded-xl p-3 border border-slate-600 space-y-1.5">
+                            <div class="flex justify-between text-xs font-black">
+                                <span id="pw-strength-label" class="text-slate-300">判定：文字を入力してください</span>
+                                <span id="pw-crack-time" class="text-amber-300">解読目安：---</span>
+                            </div>
+                            <div class="w-full bg-slate-700 h-3 rounded-full overflow-hidden">
+                                <div id="pw-strength-bar" class="bg-slate-500 h-3 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 14 / 15: 【日常に潜む罠】フリーWi-Fi・SNS公開範囲・GPS ===== -->
+        <section id="slide-13" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-5">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 14 / 15</span>
+                    <span class="bg-amber-50 text-amber-800 border border-amber-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">日常に潜む3つの罠</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> 日常に潜む3つの罠と安全な使い方
+                </h2>
+
+                <div class="grid md:grid-cols-3 gap-4 items-stretch">
+                    <div class="bg-sky-50/70 border-2 border-sky-300 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <span class="bg-sky-600 text-white text-xs md:text-sm font-black px-3 py-1 rounded-full">罠 ① 無線LAN（フリーWi-Fi）</span>
+                            <p class="text-xs md:text-sm font-bold text-slate-800 leading-relaxed">
+                                街中で契約者以外も自由に接続できる<strong>フリーWi-Fi</strong>の中には、通信が暗号化されておらず<strong>通信内容を他人に見られるおそれ</strong>があるものも！
+                            </p>
+                        </div>
+                        <div class="bg-white border border-sky-200 rounded-xl p-2.5 text-xs font-black text-sky-950">
+                            ✅ 対策：鍵マークのないWi-Fiに不用意につながない。個人情報やパスワードを入力しない！
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50/70 border-2 border-amber-300 rounded-2xl p-4 flex flex-col justify-between space-y-2.5">
+                        <div class="space-y-2">
+                            <span class="bg-amber-600 text-white text-xs md:text-sm font-black px-3 py-1 rounded-full">罠 ② SNSの公開範囲設定</span>
+                            <p class="text-xs font-bold text-slate-800">
+                                投稿の公開範囲は4段階あります。タップして安全な設定を比べよう！
+                            </p>
+                            <div class="grid grid-cols-2 gap-1.5 text-xs font-black">
+                                <button type="button" id="sns-btn-1" onclick="selectSnsPrivacy(1)" class="bg-white hover:bg-blue-100 border border-slate-300 rounded-lg p-1.5 transition">① 自分だけ</button>
+                                <button type="button" id="sns-btn-2" onclick="selectSnsPrivacy(2)" class="bg-emerald-600 text-white rounded-lg p-1.5 shadow transition">② 友達のみ ★推奨</button>
+                                <button type="button" id="sns-btn-3" onclick="selectSnsPrivacy(3)" class="bg-white hover:bg-amber-100 border border-slate-300 rounded-lg p-1.5 transition">③ 友達の友達まで</button>
+                                <button type="button" id="sns-btn-4" onclick="selectSnsPrivacy(4)" class="bg-white hover:bg-rose-100 border border-slate-300 rounded-lg p-1.5 transition">④ 誰でも見られる</button>
+                            </div>
+                        </div>
+                        <div id="sns-privacy-advice" class="bg-white border border-amber-300 rounded-xl p-2.5 text-xs font-bold text-emerald-900">
+                            ⭕ <strong>「② 友達のみ見られる」</strong>あたりが一番安全です！④（全体公開）にする場合は保護者や先生と相談しよう。
+                        </div>
+                    </div>
+
+                    <div class="bg-rose-50/70 border-2 border-rose-300 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <span class="bg-rose-600 text-white text-xs md:text-sm font-black px-3 py-1 rounded-full">罠 ③ GPS（位置情報）</span>
+                            <p class="text-xs md:text-sm font-bold text-slate-800 leading-relaxed">
+                                <strong>GPS</strong>（Global Positioning System）は人工衛星の電波で位置を測定するシステム。オンのまま写真を撮ると<strong>写真データに位置情報が残り</strong>、SNSに上げると自宅が特定される危険が！
+                            </p>
+                        </div>
+                        <div class="bg-white border border-rose-200 rounded-xl p-2.5 text-xs font-black text-rose-950">
+                            ✅ 対策：カメラアプリの位置情報（GPS）はオフにするか、SNS投稿時に位置情報を削除！
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SLIDE 15 / 15: 【まとめ】今日の要点 ＆ Kahoot!へ挑戦 ===== -->
+        <section id="slide-14" class="slide-container hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-md space-y-5">
+                <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+                    <span class="text-blue-600 font-bold tracking-wider text-sm md:text-base">SLIDE 15 / 15</span>
+                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs md:text-sm px-3 py-1 rounded-full font-bold">今日のまとめ ＆ 確認テスト</span>
+                </div>
+                <h2 class="text-2xl md:text-3xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-flag-checkered text-emerald-600"></i> 今日のまとめ ＆ 理解度セルフチェック
+                </h2>
+
+                <div class="grid md:grid-cols-3 gap-4">
+                    <div class="bg-blue-50/60 border-2 border-blue-200 p-4 rounded-2xl space-y-1.5">
+                        <span class="bg-blue-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">まとめ ①</span>
+                        <h3 class="font-black text-slate-900 text-base md:text-lg">ハードとソフト・無線通信</h3>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed">
+                            入力・CPU・出力の<strong>ハードウェア</strong>と、土台となる<strong>OS</strong>・目的別の<strong>アプリ</strong>、さらに<strong>Wi-FiとBluetooth</strong>を使い分けます。
+                        </p>
+                    </div>
+                    <div class="bg-sky-50/60 border-2 border-sky-200 p-4 rounded-2xl space-y-1.5">
+                        <span class="bg-sky-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">まとめ ②</span>
+                        <h3 class="font-black text-slate-900 text-base md:text-lg">ネットワーク・Web・IoT</h3>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed">
+                            <strong>サーバ・プロバイダ・ルータ・LAN</strong>がつながり、<strong>ブラウザ・検索エンジン・URL</strong>や<strong>IoT</strong>が生活を支えています。
+                        </p>
+                    </div>
+                    <div class="bg-rose-50/60 border-2 border-rose-200 p-4 rounded-2xl space-y-1.5">
+                        <span class="bg-rose-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">まとめ ③</span>
+                        <h3 class="font-black text-slate-900 text-base md:text-lg">情報セキュリティと日常の罠</h3>
+                        <p class="text-xs md:text-sm text-slate-700 leading-relaxed">
+                            <strong>ウイルス対策・ファイアウォール・フィルタリング・SSL・バックアップ</strong>と、<strong>10文字以上の強力なパスワード</strong>で安全を守ります。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-5 rounded-2xl border-2 border-slate-200 space-y-3">
+                    <p class="text-sm md:text-base font-bold text-slate-700">
+                        👇 今日の学習を振り返りながら、理解できた項目を<strong>タップしてチェック</strong>しよう！
+                    </p>
+                    <div class="grid sm:grid-cols-2 gap-3" id="checklist-grid">
+                        <button type="button" onclick="toggleCheckItem(this)" class="check-item text-left bg-white hover:bg-emerald-50 border-2 border-slate-300 rounded-xl p-3.5 font-bold text-slate-800 flex items-center gap-3 transition text-sm md:text-base">
+                            <i class="fa-regular fa-square text-2xl text-slate-400 check-icon"></i>
+                            <span>① 入力・CPU・出力やOS・アプリ、Wi-FiとBluetoothの違いがわかる</span>
+                        </button>
+                        <button type="button" onclick="toggleCheckItem(this)" class="check-item text-left bg-white hover:bg-emerald-50 border-2 border-slate-300 rounded-xl p-3.5 font-bold text-slate-800 flex items-center gap-3 transition text-sm md:text-base">
+                            <i class="fa-regular fa-square text-2xl text-slate-400 check-icon"></i>
+                            <span>② ブラウザ・検索エンジン・URLや、IoT・IPアドレスの仕組みがわかる</span>
+                        </button>
+                        <button type="button" onclick="toggleCheckItem(this)" class="check-item text-left bg-white hover:bg-emerald-50 border-2 border-slate-300 rounded-xl p-3.5 font-bold text-slate-800 flex items-center gap-3 transition text-sm md:text-base">
+                            <i class="fa-regular fa-square text-2xl text-slate-400 check-icon"></i>
+                            <span>③ ファイアウォール・フィルタリング・SSL・バックアップの役割がわかる</span>
+                        </button>
+                        <button type="button" onclick="toggleCheckItem(this)" class="check-item text-left bg-white hover:bg-emerald-50 border-2 border-slate-300 rounded-xl p-3.5 font-bold text-slate-800 flex items-center gap-3 transition text-sm md:text-base">
+                            <i class="fa-regular fa-square text-2xl text-slate-400 check-icon"></i>
+                            <span>④ 安全なパスワードの条件やフリーWi-Fi・SNS・GPSの注意点がわかる</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kahoot! への遷移ボタン ＆ 最初のスライドへ戻るボタン -->
+                <div class="flex flex-wrap justify-center items-center gap-4 pt-1">
+                    <a href="https://kahoot.it/" target="_blank" rel="noopener noreferrer" class="bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-black px-8 py-3.5 rounded-2xl shadow-lg transition flex items-center gap-3 text-base md:text-lg ring-4 ring-purple-200">
+                        <i class="fa-solid fa-gamepad text-xl"></i>
+                        <span>Kahoot!（カフート）でクイズに挑戦！</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                    </a>
+
+                    <button type="button" onclick="goToSlide(0)" class="bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 font-black px-6 py-3.5 rounded-2xl border-2 border-slate-300 transition flex items-center gap-2 text-sm md:text-base">
+                        <i class="fa-solid fa-rotate-left"></i> 最初のスライドへ戻る
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== スリム固定フッター ==================== -->
+    <footer class="bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-2 sticky bottom-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <button id="prev-btn" onclick="prevSlide()" class="bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold px-4 py-2 rounded-xl text-sm border border-slate-300 transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-chevron-left"></i> <span>前へ</span>
+            </button>
+
+            <div class="flex-1 max-w-md mx-2">
+                <div class="flex justify-between text-[11px] text-slate-600 font-bold mb-0.5">
+                    <span>学習の進み具合</span>
+                    <span id="slide-num-indicator">1 / 15</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                    <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 6.67%;"></div>
+                </div>
+            </div>
+
+            <button id="next-btn" onclick="nextSlide()" class="bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-black px-6 md:px-8 py-2 rounded-xl text-sm md:text-base transition shadow flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed shrink-0">
+                <span>次へ</span> <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- ==================== JavaScript メインロジック ==================== -->
+    <script>
+        // ---------- 1. スライド切り替えロジック (全15スライド) ----------
+        let currentSlide = 0;
+        const totalSlides = 15;
+
+        function goToSlide(index) {
+            if (index >= 0 && index < totalSlides) {
+                currentSlide = index;
+                updateSlideUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function updateSlideUI() {
+            for (let i = 0; i < totalSlides; i++) {
+                const slide = document.getElementById(`slide-${i}`);
+                if (slide) {
+                    slide.classList.add('hidden');
+                    slide.classList.remove('slide-active');
+                }
+            }
+
+            const activeSlide = document.getElementById(`slide-${currentSlide}`);
+            if (activeSlide) {
+                activeSlide.classList.remove('hidden');
+                setTimeout(() => activeSlide.classList.add('slide-active'), 10);
+            }
+
+            document.getElementById('slide-select').value = currentSlide;
+            document.getElementById('slide-num-indicator').innerText = `${currentSlide + 1} / ${totalSlides}`;
+            const progressPercent = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            document.getElementById('prev-btn').disabled = (currentSlide === 0);
+            document.getElementById('next-btn').disabled = (currentSlide === totalSlides - 1);
+
+            if (currentSlide === 4 && !wirelessChartInstance) {
+                initWirelessCompareChart();
+            }
+            if (currentSlide === 5 && !netTransferChartInstance) {
+                initNetTransferChart();
+                updateNetSim();
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlideUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlideUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        document.getElementById('slide-select').addEventListener('change', (e) => {
+            currentSlide = parseInt(e.target.value, 10);
+            updateSlideUI();
+        });
+
+        document.getElementById('fullscreen-btn').addEventListener('click', () => {
+            const icon = document.getElementById('fullscreen-icon');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().then(() => {
+                    icon.className = 'fa-solid fa-compress text-sm';
+                }).catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen().then(() => {
+                    icon.className = 'fa-solid fa-expand text-sm';
+                }).catch(() => {});
+            }
+        });
+
+
+        // ---------- 2. Slide 3: ハードウェア補足 ----------
+        function showHardwareTip(type) {
+            const box = document.getElementById('hardware-tip-box');
+            box.classList.remove('hidden');
+            if (type === 'scanner') {
+                box.innerHTML = '⭕ <strong>スキャナー ＝【入力装置】</strong>：紙の絵や文字をデジタルデータとしてコンピュータに読み込む装置です。';
+            } else {
+                box.innerHTML = '⭕ <strong>プロジェクター ＝【出力装置】</strong>：コンピュータの画面映像をスクリーンに大きく映し出す装置です。';
+            }
+        }
+
+
+        // ---------- 3. Slide 5: Wi-FiとBluetooth比較グラフ ----------
+        let wirelessChartInstance = null;
+        function initWirelessCompareChart() {
+            const ctx = document.getElementById('wireless-compare-chart');
+            if (!ctx) return;
+            wirelessChartInstance = new Chart(ctx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['通信速度', 'つながる距離', '接続の手軽さ', 'セキュリティ'],
+                    datasets: [
+                        { label: 'Wi-Fi', data: [95, 90, 60, 90], backgroundColor: '#0284c7', borderRadius: 6 },
+                        { label: 'Bluetooth', data: [30, 35, 95, 55], backgroundColor: '#4f46e5', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { font: { family: 'Noto Sans JP', weight: 'bold', size: 11 } } } },
+                    scales: {
+                        y: { beginAtZero: true, max: 100, ticks: { display: false } },
+                        x: { ticks: { font: { family: 'Noto Sans JP', weight: 'bold', size: 11 } } }
+                    }
+                }
+            });
+        }
+
+
+        // ---------- 4. Slide 6: 通信速度＆データ転送シミュレーター ----------
+        let currentNetMode = 'wifi5';
+        let netTransferChartInstance = null;
+        const NET_MODES = {
+            bt: { name: 'Bluetooth', speedMbps: 2, color: '#6366f1', width: 4 },
+            wifi24: { name: 'Wi-Fi (2.4GHz)', speedMbps: 100, color: '#0ea5e9', width: 8 },
+            wifi5: { name: 'Wi-Fi (5GHz)', speedMbps: 500, color: '#38bdf8', width: 14 }
+        };
+
+        function initNetTransferChart() {
+            const ctx = document.getElementById('net-transfer-chart');
+            if (!ctx) return;
+            netTransferChartInstance = new Chart(ctx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Wi-Fi (5GHz)', 'Wi-Fi (2.4GHz)', 'Bluetooth'],
+                    datasets: [{
+                        label: '転送にかかる時間 (秒)',
+                        data: [8, 40, 2000],
+                        backgroundColor: ['#2563eb', '#0ea5e9', '#6366f1'],
+                        borderRadius: 8,
+                        barThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 150 },
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true, ticks: { font: { size: 10, weight: 'bold' } } },
+                        y: { ticks: { font: { family: 'Noto Sans JP', size: 10, weight: 'bold' } } }
+                    }
+                }
+            });
+        }
+
+        function setNetMode(mode) {
+            currentNetMode = mode;
+            ['bt', 'wifi24', 'wifi5'].forEach(m => {
+                const btn = document.getElementById(`btn-mode-${m}`);
+                btn.className = (m === mode)
+                    ? 'bg-blue-600 text-white font-black py-2 px-2 rounded-xl text-xs md:text-sm ring-2 ring-yellow-300 transition'
+                    : 'bg-slate-700 hover:bg-slate-600 text-white font-black py-2 px-2 rounded-xl text-xs md:text-sm transition';
+            });
+            updateNetSim();
+        }
+
+        function updateNetSim() {
+            const sizeMB = parseInt(document.getElementById('data-size-slider').value, 10);
+            const modeInfo = NET_MODES[currentNetMode];
+            const secBt = +( (sizeMB * 8) / NET_MODES.bt.speedMbps ).toFixed(1);
+            const secWifi24 = +( (sizeMB * 8) / NET_MODES.wifi24.speedMbps ).toFixed(1);
+            const secWifi5 = +( (sizeMB * 8) / NET_MODES.wifi5.speedMbps ).toFixed(1);
+            const currentSec = +( (sizeMB * 8) / modeInfo.speedMbps ).toFixed(1);
+
+            let sizeDesc = '音楽・写真データ';
+            if (sizeMB >= 700) sizeDesc = '大型ゲーム・高画質映画';
+            else if (sizeMB >= 200) sizeDesc = 'HD動画1本分';
+
+            document.getElementById('data-size-label').innerText = `${sizeMB} MB（${sizeDesc}）`;
+            document.getElementById('net-sim-speed-badge').textContent = `実効速度: ${modeInfo.speedMbps} Mbps`;
+            document.getElementById('net-sim-time-badge').textContent = `転送時間: ${currentSec} 秒`;
+
+            const pipe = document.getElementById('net-sim-pipe');
+            pipe.setAttribute('stroke', modeInfo.color);
+            pipe.setAttribute('stroke-width', modeInfo.width);
+
+            const banner = document.getElementById('net-sim-banner');
+            if (currentNetMode === 'bt' && sizeMB >= 100) {
+                const minText = currentSec >= 60 ? `（約${Math.round(currentSec / 60)}分）` : '';
+                banner.innerText = `⚠️ Bluetoothで${sizeMB}MBを送ると約${currentSec}秒${minText}もかかります！大容量はWi-Fiを使おう！`;
+                banner.className = 'bg-amber-500/20 border border-amber-400 text-amber-200 text-xs md:text-sm font-bold px-3 py-2 rounded-xl text-center';
+            } else {
+                banner.innerText = `🚀 ${modeInfo.name} 選択中：${sizeMB}MBのデータ転送にかかる時間は 約 ${currentSec} 秒です！`;
+                banner.className = 'bg-sky-500/20 border border-sky-400 text-sky-200 text-xs md:text-sm font-bold px-3 py-2 rounded-xl text-center';
+            }
+
+            if (netTransferChartInstance) {
+                netTransferChartInstance.data.datasets[0].data = [secWifi5, secWifi24, secBt];
+                netTransferChartInstance.update();
+            }
+        }
+        const dataSlider = document.getElementById('data-size-slider');
+        if (dataSlider) dataSlider.addEventListener('input', updateNetSim);
+
+
+        // ---------- 5. Slide 7: ネットワークの4要素 ----------
+        const NET_TERMS = [
+            { title: '① サーバ（Server）', desc: 'サービスや動画データの提供を行うコンピュータのこと。自分のPCから要求すると、動画の保存先であるサーバが応答して動画が再生されます。' },
+            { title: '② プロバイダ（Provider）', desc: 'インターネットサービスを提供する会社（〇〇光、docomo、SoftBankなど）。自分のネットワークをネットにつなぐために契約します。' },
+            { title: '③ ルータ（Router）', desc: '外のサーバのネットワークと、自分の家にある情報機器のネットワーク（LAN）を中継してつなげる機器です。' },
+            { title: '④ LAN（Local Area Network）', desc: '部屋の中や建物の中などにあるスマホ・パソコン・ゲーム機などをルータで接続した、限られた範囲のネットワークのことです。' }
+        ];
+        function selectNetTerm(idx) {
+            document.getElementById('net-term-title').innerText = NET_TERMS[idx].title;
+            document.getElementById('net-term-desc').innerText = NET_TERMS[idx].desc;
+        }
+
+
+        // ---------- 6. Slide 8: ブラウザ・URL・検索エンジン ----------
+        function showWebPartInfo(part) {
+            const box = document.getElementById('web-part-info');
+            if (part === 'browser') {
+                box.innerHTML = '🌐 <strong>① ブラウザソフトウェア（Chrome、Safari、Edgeなど）：</strong> Webページ（HTMLや画像・動画）を読み込んで画面に映し出すアプリです。ブラウザがないとWebページを見ることができません。';
+            } else if (part === 'url') {
+                box.innerHTML = '📍 <strong>③ URL（https://...）：</strong> インターネット上のWebページの「住所」です。URLがわかっているときは、検索しなくてもアドレスバーに直接入力して一発で開けます。';
+            } else if (part === 'search') {
+                box.innerHTML = '🔍 <strong>② 検索エンジン（Google、Yahoo!など）：</strong> URLがわからないページを探すときに、キーワードを入力して関連ページを一覧表示してくれるWebサイト（仕組み）です。';
+            }
+        }
+
+
+        // ---------- 7. Slide 9: IoTスマートホーム操作体験ラボ ----------
+        let iotState = { ac: false, curtain: false, cleaner: false, fridgeAlert: false };
+        function renderIotRoom() {
+            document.getElementById('iot-ac-lamp').setAttribute('fill', iotState.ac ? '#22c55e' : '#64748b');
+            document.getElementById('iot-ac-wind').setAttribute('opacity', iotState.ac ? '1' : '0');
+            document.getElementById('state-iot-ac').innerText = iotState.ac ? 'ON (25℃)' : 'OFF';
+            document.getElementById('state-iot-ac').className = iotState.ac ? 'text-emerald-400' : 'text-slate-300';
+
+            document.getElementById('iot-curtain-left').setAttribute('width', iotState.curtain ? '14' : '65');
+            document.getElementById('iot-curtain-right').setAttribute('x', iotState.curtain ? '371' : '320');
+            document.getElementById('iot-curtain-right').setAttribute('width', iotState.curtain ? '14' : '65');
+            document.getElementById('iot-room-bg').setAttribute('fill', iotState.curtain ? '#334155' : '#1e293b');
+            document.getElementById('state-iot-curtain').innerText = iotState.curtain ? '開（朝日）' : '閉';
+            document.getElementById('state-iot-curtain').className = iotState.curtain ? 'text-amber-300' : 'text-slate-300';
+
+            const cleanerGroup = document.getElementById('iot-cleaner-group');
+            cleanerGroup.setAttribute('transform', iotState.cleaner ? 'translate(175, 128)' : 'translate(40, 128)');
+            document.getElementById('state-iot-cleaner').innerText = iotState.cleaner ? '自動掃除中！' : '待機中';
+            document.getElementById('state-iot-cleaner').className = iotState.cleaner ? 'text-emerald-400' : 'text-slate-300';
+
+            document.getElementById('iot-fridge-text').textContent = iotState.fridgeAlert ? '🧊 牛乳残り少!' : '🧊 食材: 適正';
+            document.getElementById('state-iot-fridge').innerText = iotState.fridgeAlert ? '買物通知!' : '適量OK';
+            document.getElementById('state-iot-fridge').className = iotState.fridgeAlert ? 'text-amber-300' : 'text-sky-300';
+        }
+
+        function toggleIotDevice(device) {
+            const log = document.getElementById('iot-live-log');
+            if (device === 'ac') {
+                iotState.ac = !iotState.ac;
+                log.innerText = iotState.ac ? '📡 【IoT送信】帰宅前にスマホからエアコンをON！' : '📡 【IoT送信】エアコンをOFFにしました。';
+            } else if (device === 'curtain') {
+                iotState.curtain = !iotState.curtain;
+                log.innerText = iotState.curtain ? '📡 【IoT送信】タイマー・スマホ連携でカーテンが自動オープン！' : '📡 【IoT送信】カーテンを自動で閉めました。';
+            } else if (device === 'cleaner') {
+                iotState.cleaner = !iotState.cleaner;
+                log.innerText = iotState.cleaner ? '📡 【IoT送信】ロボット掃除機が自動掃除を開始！' : '📡 【IoT送信】掃除完了！充電ステーションへ戻りました。';
+            } else if (device === 'fridge') {
+                iotState.fridgeAlert = !iotState.fridgeAlert;
+                log.innerText = iotState.fridgeAlert ? '📡 【IoT通知】冷蔵庫センサーが食材の適量を計算し買い物通知を送信！' : '📡 【IoT通知】冷蔵庫内の食材ストックは適量です。';
+            }
+            renderIotRoom();
+        }
+
+        function applyIotScene(scene) {
+            const log = document.getElementById('iot-live-log');
+            if (scene === 'morning') {
+                iotState = { ac: true, curtain: true, cleaner: false, fridgeAlert: true };
+                log.innerText = '☀️ 「OK Google、おはよう」→ カーテン開・エアコンON・冷蔵庫チェックを一括実行！';
+            } else {
+                iotState = { ac: false, curtain: false, cleaner: true, fridgeAlert: false };
+                log.innerText = '🚶 「アレクサ、行ってきます」→ エアコンOFF・カーテン閉・ロボット掃除機ONを一括実行！';
+            }
+            renderIotRoom();
+        }
+
+
+        // ---------- 8. Slide 10: SNS特定シミュレーション体験 ----------
+        let snsCluesFound = [false, false, false];
+        const SNS_CLUE_TEXTS = [
+            '・学校行事：5月12日(金)に運動会を実施した中学校に在籍している！',
+            '・年齢と生活圏：中学1年生（13歳）で、横浜のスシロー周辺に住んでいる！',
+            '・家のまわりの住所：瞳の反射景色とマンホールの模様から最寄り駅・町名まで特定！'
+        ];
+        function revealSnsClue(idx, btn) {
+            snsCluesFound[idx] = true;
+            btn.classList.remove('bg-amber-100', 'text-amber-950', 'border-amber-400');
+            btn.classList.add('bg-rose-600', 'text-white', 'border-rose-700');
+            const targetEl = document.getElementById(`sns-clue-${idx}`);
+            targetEl.innerText = SNS_CLUE_TEXTS[idx];
+            targetEl.className = 'text-rose-300 font-black';
+
+            const count = snsCluesFound.filter(Boolean).length;
+            document.getElementById('sns-clue-count').innerText = `発見したヒント: ${count} / 3`;
+            if (count === 3) {
+                document.getElementById('sns-profile-header').innerText = '🚨 3つのヒントが揃い、学校・年齢・自宅エリアまで特定されました！';
+            }
+        }
+
+
+        // ---------- 9. Slide 13: パスワード強度チェッカー体験 ----------
+        function setSamplePw(str) {
+            const input = document.getElementById('pw-test-input');
+            input.value = str;
+            evaluatePasswordStrength();
+        }
+
+        function evaluatePasswordStrength() {
+            const val = document.getElementById('pw-test-input').value;
+            const hasLen = val.length >= 10;
+            const hasNum = /[0-9]/.test(val);
+            const hasSym = /[^A-Za-z0-9]/.test(val);
+            const hasCase = /[A-Z]/.test(val) && /[a-z]/.test(val);
+
+            const updateBadge = (id, ok, text) => {
+                const el = document.getElementById(id);
+                el.innerText = (ok ? '✅ ' : '⬜ ') + text;
+                el.className = ok
+                    ? 'bg-emerald-950/80 border border-emerald-400 rounded-lg p-2 text-emerald-300'
+                    : 'bg-slate-800 border border-slate-600 rounded-lg p-2 text-slate-400';
+            };
+
+            updateBadge('pw-cond-len', hasLen, `10文字以上（現在 ${val.length}文字）`);
+            updateBadge('pw-cond-num', hasNum, '数字を含む（0〜9）');
+            updateBadge('pw-cond-sym', hasSym, '記号を含む（@ % ! 等）');
+            updateBadge('pw-cond-case', hasCase, '大文字＋小文字の両方');
+
+            const score = [hasLen, hasNum, hasSym, hasCase].filter(Boolean).length;
+            const bar = document.getElementById('pw-strength-bar');
+            const label = document.getElementById('pw-strength-label');
+            const crack = document.getElementById('pw-crack-time');
+
+            if (val.length === 0) {
+                bar.style.width = '0%';
+                bar.className = 'bg-slate-500 h-3 rounded-full transition-all duration-300';
+                label.innerText = '判定：文字を入力してください';
+                label.className = 'text-slate-300';
+                crack.innerText = '解読目安：---';
+            } else if (score <= 1) {
+                bar.style.width = '25%';
+                bar.className = 'bg-rose-500 h-3 rounded-full transition-all duration-300';
+                label.innerText = '判定：🚨 非常に危険（すぐ突破される！）';
+                label.className = 'text-rose-400';
+                crack.innerText = '解読目安：1秒未満〜数分';
+            } else if (score === 2) {
+                bar.style.width = '50%';
+                bar.className = 'bg-amber-500 h-3 rounded-full transition-all duration-300';
+                label.innerText = '判定：⚠️ やや弱い（文字種と長さを増やそう）';
+                label.className = 'text-amber-300';
+                crack.innerText = '解読目安：数時間〜数日';
+            } else if (score === 3) {
+                bar.style.width = '75%';
+                bar.className = 'bg-sky-500 h-3 rounded-full transition-all duration-300';
+                label.innerText = '判定：👍 まあまあ安全（あと1条件で完璧！）';
+                label.className = 'text-sky-300';
+                crack.innerText = '解読目安：数年';
+            } else {
+                bar.style.width = '100%';
+                bar.className = 'bg-emerald-500 h-3 rounded-full transition-all duration-300';
+                label.innerText = '判定：🛡️ とても強力！（4条件すべてクリア）';
+                label.className = 'text-emerald-300';
+                crack.innerText = '解読目安：数千年〜数億年';
+            }
+        }
+
+
+        // ---------- 10. Slide 14: SNS公開範囲設定 ----------
+        function selectSnsPrivacy(level) {
+            const box = document.getElementById('sns-privacy-advice');
+            [1, 2, 3, 4].forEach(n => {
+                const btn = document.getElementById(`sns-btn-${n}`);
+                if (!btn) return;
+                if (n === level) {
+                    const activeStyles = {
+                        1: 'bg-blue-600 text-white rounded-lg p-1.5 shadow transition',
+                        2: 'bg-emerald-600 text-white rounded-lg p-1.5 shadow transition',
+                        3: 'bg-amber-600 text-white rounded-lg p-1.5 shadow transition',
+                        4: 'bg-rose-600 text-white rounded-lg p-1.5 shadow transition'
+                    };
+                    btn.className = activeStyles[n];
+                } else {
+                    btn.className = 'bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 rounded-lg p-1.5 transition';
+                }
+            });
+
+            if (level === 1) {
+                box.className = 'bg-white border border-blue-300 rounded-xl p-2.5 text-xs font-bold text-blue-950';
+                box.innerHTML = '🔒 <strong>「① 自分だけが見られる」：</strong> 自分用のメモや記録として使うなら最も安全です。';
+            } else if (level === 2) {
+                box.className = 'bg-white border border-emerald-300 rounded-xl p-2.5 text-xs font-bold text-emerald-900';
+                box.innerHTML = '⭕ <strong>「② 友達のみ見られる」：</strong> 現実の知り合いだけに限定できるため、普段のSNS利用で一番おすすめです！';
+            } else if (level === 3) {
+                box.className = 'bg-white border border-amber-300 rounded-xl p-2.5 text-xs font-bold text-amber-950';
+                box.innerHTML = '⚠️ <strong>「③ 友達とその友達が見られる」：</strong> 自分の知らない人にも投稿が広がるため、個人情報には注意が必要です。';
+            } else {
+                box.className = 'bg-white border border-rose-300 rounded-xl p-2.5 text-xs font-bold text-rose-950';
+                box.innerHTML = '🚨 <strong>「④ 誰でも見られる」：</strong> 全世界に公開されます。設定する場合は必ず保護者や先生と相談しよう！';
+            }
+        }
+
+
+        // ---------- 11. Slide 15: セルフチェックリスト ----------
+        function toggleCheckItem(btn) {
+            const icon = btn.querySelector('.check-icon');
+            const isChecked = btn.classList.contains('border-emerald-500');
+            if (isChecked) {
+                btn.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                btn.classList.add('border-slate-300', 'bg-white', 'text-slate-800');
+                icon.className = 'fa-regular fa-square text-2xl text-slate-400 check-icon';
+            } else {
+                btn.classList.remove('border-slate-300', 'bg-white', 'text-slate-800');
+                btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+                icon.className = 'fa-solid fa-square-check text-2xl text-emerald-600 check-icon';
+            }
+        }
+
+
+        // ---------- 初期化処理 ----------
+        window.onload = function() {
+            updateSlideUI();
+        };
+    </script>
+</body>
+</html>
